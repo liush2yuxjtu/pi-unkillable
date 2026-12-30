@@ -1,7 +1,7 @@
 {
   "name": "pi-unkillable",
   "version": "0.1.0",
-  "description": "SSE silent-hang watchdog extension for Pi Coding Agent plus standalone network-fix CLI (pi-unkillable / pi-revive) with a weak-LLM -h recovery playbook.",
+  "description": "Stop coding agents freezing on Working...: LLM SSE silent-hang watchdog for Pi + standalone network-fix CLI with 7B-14B LLM -h recovery.",
   "license": "MIT",
   "type": "module",
   "keywords": [
@@ -9,10 +9,20 @@
     "pi-extension",
     "sse",
     "watchdog",
-    "network",
+    "network-fix",
     "cli",
     "llm",
-    "recovery"
+    "local-llm",
+    "recovery",
+    "fallback",
+    "hang-guard",
+    "anthropic-sse",
+    "working-stuck",
+    "proxy-doctor",
+    "pi-coding-agent",
+    "claude-code",
+    "codex",
+    "network"
   ],
   "engines": {
     "node": ">=20.0.0"
@@ -24,15 +34,20 @@
   "pi": {
     "extensions": [
       "./src/extension.ts"
-    ]
+    ],
+    "image": "https://raw.githubusercontent.com/liush2yuxjtu/pi-unkillable/main/assets/preview.png"
   },
   "files": [
     "bin/",
     "src/",
-    "assets/",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "src",
+    "assets",
+    "llms.txt",
+    "docs",
+    "bin"
   ],
   "peerDependencies": {
     "@earendil-works/pi-agent-core": "*",
@@ -62,5 +77,16 @@
     "test": "node --test test/*.test.mjs",
     "test:unit": "node --test test/watchdog.test.mjs test/cli.test.mjs",
     "test:pi": "node --test test/pi-integration.test.mjs"
+  },
+  "homepage": "https://github.com/liush2yuxjtu/pi-unkillable#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liush2yuxjtu/pi-unkillable.git"
+  },
+  "bugs": {
+    "url": "https://github.com/liush2yuxjtu/pi-unkillable/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
