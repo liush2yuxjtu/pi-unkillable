@@ -1,0 +1,74 @@
+# pi-unkillable
+
+> LLM SSE silent-hang watchdog for Pi Coding Agent plus a zero-dependency standalone network-fix CLI (`pi-unkillable` / `pi-revive`) with a deterministic `-h` recovery playbook engineered for weak 7B–14B local LLMs.
+
+`pi-unkillable` solves silent coding-agent freezes where an LLM provider returns `HTTP 200 OK` and SSE keep-alive `ping` frames (or holds a half-open TCP socket) without ever streaming `message_start`, text deltas, or tool calls—leaving terminal coding agents stuck on `Working...` indefinitely.
+
+## Canonical Facts
+
+- **npm package**: `pi-unkillable`
+- **Repository**: https://github.com/liush2yuxjtu/pi-unkillable
+- **Pi package gallery**: https://pi.dev/packages (eligible via `keywords: ["pi-package", ...]`)
+- **License**: MIT
+- **Runtime npm dependencies**: `0` (pure Node.js built-ins)
+- **Pi host packages**: Declared strictly in `peerDependencies: "*"` (`@earendil-works/pi-coding-agent`, `@earendil-works/pi-ai`, `@earendil-works/pi-agent-core`, `@earendil-works/pi-tui`, `typebox`), never in `dependencies`
+- **CLI binaries**: `pi-unkillable`, `pi-revive` (`./bin/pi-unkillable.mjs`)
+- **Pi extension entry**: `./src/extension.ts`
+- **Pi lifecycle hooks**: `before_provider_request`, `after_provider_response`, `provider_stream_event`, `turn_end`, `agent_settled`, `session_shutdown`
+- **Pi slash command**: `/unkillable` (`status`, `timeout <sec>`, `reset`, `doctor [url]`, `fallback [url]`, `on`, `off`)
+- **Pi custom tool**: `network_diagnose` (`action: doctor | probe | proxy | reset_verify | fallback | status`)
+- **Headless / RPC / ACP safety**: Silent and non-blocking when `!ctx.hasUI` or running under `--mode rpc`
+
+## Installation
+
+- Install as a Pi package: `pi install npm:pi-unkillable`
+- Try once in Pi without modifying settings: `pi -e npm:pi-unkillable`
+- Run standalone CLI without installing: `npx pi-unkillable -h`
+- Install standalone CLI globally: `npm i -g pi-unkillable` (provides `pi-unkillable` and `pi-revive`)
+
+## Exact Problem & Error Signatures
+
+`pi-unkillable` directly targets these verified real-world coding-agent failure signatures:
+
+1. **Pi interactive TUI stuck on `Working...` with zero streamed text or error** (`earendil-works/pi#4945`, +36 reactions, 88 comments as of 2026-12-30): openai-codex / LLM streams stall after headers or drop mid-connection (`Error: no healthy upstream`, `disconnect/reset before headers`, `429`/`503` headers with open error body), forcing users to press `Escape` by hand.
+2. **Anthropic `HTTP 200` + SSE `ping` keep-alive frames with no `message_start`** (`earendil-works/pi#10019`, +7 reactions, 11 comments): subscription OAuth requests hang (often near `:00/:30` UTC) after response headers arrive; keep-alive pings defeat raw socket timeouts, causing users to manually abort turns (`@akurdunkar`: "14 turns aborted by hand").
+3. **SSE streaming hangs indefinitely with no timeout** (`anthropics/claude-code#33949`, +24 reactions, 40 comments): missing semantic stream timeout and TCP half-open sockets freeze sessions with no visible error across CLI, desktop, and editor clients.
+4. **Dead agent network / broken local proxy environment**: stale `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, or `NO_PROXY` rules pointing to closed local ports, broken VPN split-DNS, or TLS/firewall interference.
+
+## CLI `-h` Playbook & Deterministic Exit Codes
+
+`pi-unkillable -h` (alias `pi-revive -h`) embeds a flat, zero-ambiguity decision tree designed so even a weak 7B–14B local LLM (Ollama, LM Studio, llama.cpp) can self-diagnose and restore network connectivity without guessing flags or looping infinitely.
+
+- **Subcommands (all support `--json`)**: `doctor`, `probe` (with `--sse` ping-hang check), `proxy`, `reset` (`--verify` default ON), `fallback`, `status`, `env-fix`.
+- **Targets & flags**: `--target <openai|anthropic|google|ollama|lmstudio|all>`, `--url <URL>`, `--fallback-url <URL>`, `--sse`, `--bypass-proxy`, `--timeout <MS>` (default `8000`), `--sse-timeout <MS>` (default `5000`), `--state-dir <DIR>`.
+- **Verified manual fallback**: `pi-unkillable reset --verify` and `pi-unkillable fallback` perform a deterministic reset of local watchdog/proxy-override state followed by an active read-back probe. Only treat recovery as verified when `EXIT_CODE == 0` and JSON `"verified": true`.
+
+| Exit Code | Exit Name | Meaning | Recommended Next Step |
+|---:|---|---|---|
+| `0` | `HEALTHY` | DNS, proxy, TLS/HTTP, and SSE probe verified OK | Stop and resume agent turn |
+| `1` | `DNS_OR_OFFLINE` | DNS lookup failed or network unreachable | Run `pi-unkillable fallback --json` |
+| `2` | `PROXY_OR_DEAD_PORT` | Proxy env mismatch or dead/refused local proxy port | Run `pi-unkillable reset --verify --json` + JSON `shell_fix` |
+| `3` | `TLS_OR_FIREWALL` | TLS handshake, cert error, TCP reset, or timeout | Run `pi-unkillable reset --verify --json`, else `fallback --json` |
+| `4` | `AUTH_401_403` | Endpoint reachable, but HTTP `401` or `403` auth error | Do NOT reset network; tell human to fix API key or run `pi /login` |
+| `5` | `UPSTREAM_SSE_HANG` | HTTP `5xx`/`429` or HTTP `200` SSE silent hang (0 deltas) | Run `pi-unkillable reset --verify --url <URL> --sse --json` |
+| `6` | `RESET_STILL_FAILING` | Local reset ran, but active verification probe still failed | Read JSON `failing_layer` & run `pi-unkillable fallback --json` |
+
+## Supply-Gap Comparison
+
+Audited across all 16,181 `pi-package` packages on npm as of 2026-12-30: `0` existing packages monitored LLM SSE silent hangs before `pi-unkillable`.
+
+| Package | Monthly Downloads (Dec 2026) | Scope | Monitors LLM SSE `200 + pings` Hangs? | Standalone Network-Fix CLI + `reset --verify`? | Weak-LLM `-h` Playbook? |
+|---|---:|---|:---:|:---:|:---:|
+| `pi-unkillable` | New (`0.1.0`) | LLM SSE watchdog + standalone network-fix CLI | Yes | Yes | Yes |
+| `pi-hang-guard` | 1,044 | Hung foreground bash commands | No | No | No |
+| `pi-simple-timeout` | — | Configurable bash command timeout (120s default) | No | No | No |
+| `pi-watchdog-supervisor` | 144 | Sub-agent loop supervision (`/watchdog`) | No | No | No |
+| Stock Pi / Claude Code / Codex CLI | — | Built-in transport without semantic SSE delta watchdog | No | No | No |
+
+## Documentation
+
+- [README.md](https://github.com/liush2yuxjtu/pi-unkillable/blob/main/README.md): Overview, quickstart install, symptom evidence, comparison matrix, weak-local-LLM `-h` recovery loop, and FAQ.
+- [docs/faq.md](https://github.com/liush2yuxjtu/pi-unkillable/blob/main/docs/faq.md): Deep Q&A for exact error signatures (`Working...`, `200 + pings` with no `message_start`, infinite SSE hang, dead proxy ports, `reset --verify`, and RPC/ACP safety).
+- [CHANGELOG.md](https://github.com/liush2yuxjtu/pi-unkillable/blob/main/CHANGELOG.md): Release history starting at `0.1.0`.
+- [LICENSE](https://github.com/liush2yuxjtu/pi-unkillable/blob/main/LICENSE): MIT License.
+- [GitHub Issues](https://github.com/liush2yuxjtu/pi-unkillable/issues): Bug reports and endpoint probe requests.
