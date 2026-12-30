@@ -1,0 +1,33 @@
+{
+  "description": "Stop coding agents freezing on Working...: LLM SSE silent-hang watchdog for Pi + standalone network-fix CLI with 7B-14B LLM -h recovery.",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "sse",
+    "watchdog",
+    "network-fix",
+    "cli",
+    "llm",
+    "local-llm",
+    "recovery",
+    "fallback",
+    "hang-guard",
+    "anthropic-sse",
+    "working-stuck",
+    "proxy-doctor",
+    "pi-coding-agent",
+    "claude-code",
+    "codex"
+  ],
+  "homepage": "https://github.com/liush2yuxjtu/pi-unkillable#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liush2yuxjtu/pi-unkillable.git"
+  },
+  "bugs": {
+    "url": "https://github.com/liush2yuxjtu/pi-unkillable/issues"
+  },
+  "pi": {
+    "image": "https://raw.githubusercontent.com/liush2yuxjtu/pi-unkillable/main/assets/preview.png"
+  }
+}
