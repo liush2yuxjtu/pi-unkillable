@@ -1,0 +1,66 @@
+{
+  "name": "pi-unkillable",
+  "version": "0.1.0",
+  "description": "SSE silent-hang watchdog extension for Pi Coding Agent plus standalone network-fix CLI (pi-unkillable / pi-revive) with a weak-LLM -h recovery playbook.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "sse",
+    "watchdog",
+    "network",
+    "cli",
+    "llm",
+    "recovery"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "pi-unkillable": "./bin/pi-unkillable.mjs",
+    "pi-revive": "./bin/pi-unkillable.mjs"
+  },
+  "pi": {
+    "extensions": [
+      "./src/extension.ts"
+    ]
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "assets/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": "*",
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-agent-core": {
+      "optional": true
+    },
+    "@earendil-works/pi-ai": {
+      "optional": true
+    },
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    },
+    "@earendil-works/pi-tui": {
+      "optional": true
+    },
+    "typebox": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:unit": "node --test test/watchdog.test.mjs test/cli.test.mjs",
+    "test:pi": "node --test test/pi-integration.test.mjs"
+  }
+}
